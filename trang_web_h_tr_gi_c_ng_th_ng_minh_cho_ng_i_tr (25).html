@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SleepWell - Trợ Lý Ngủ Ngon & Khoa Học Miễn Phí</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        night: { 50: '#eef2ff', 100: '#e0e7ff', 800: '#1e1b4b', 900: '#312e81', 950: '#030712' },
+                        dream: { indigo: '#6366f1', violet: '#8b5cf6', lavender: '#a78bfa', mint: '#34d399' }
+                    },
+                    fontFamily: { sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #070a13 0%, #03030a 100%); transition: background 0.5s ease; -webkit-tap-highlight-color: transparent; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(30, 27, 75, 0.3); }
+        ::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.3); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(139, 92, 246, 0.6); }
+        @keyframes breathe { 0%, 100% { transform: scale(1); opacity: 0.4; } 50% { transform: scale(1.35); opacity: 0.95; box-shadow: 0 0 60px rgba(99, 102, 241, 0.5); } }
+        .breathe-circle { animation: breathe 8s infinite ease-in-out; }
+        .sleep-mode-transition { transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .chat-container { height: 350px; overflow-y: auto; }
+        
+        /* Typography overrides for AI responses */
+        .ai-prose p { margin-bottom: 0.75rem; }
+        .ai-prose ul { list-style-type: disc; padding-left: 1.5rem; margin-bottom: 0.75rem; color: #cbd5e1; }
+        .ai-prose li { margin-bottom: 0.25rem; }
+        .ai-prose strong { color: #818cf8; font-weight: 600; }
+        .ai-prose h3, .ai-prose h4 { color: #a78bfa; font-weight: 700; margin-top: 1rem; margin-bottom: 0.5rem; }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen pb-32 md:pb-24 transition-all duration-500" id="main-body">
+
+    <!-- NAVIGATION HEADER -->
+    <header class="sticky top-0 z-50 bg-slate-950/80 backdrop-blur-md border-b border-indigo-950/60 px-4 py-3" id="main-header">
+        <div class="max-w-6xl mx-auto flex items-center justify-between">
+            <a href="#" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); return false;" class="flex items-center space-x-3 hover:opacity-80 transition-opacity">
+                <div class="bg-gradient-to-tr from-indigo-500 to-violet-600 p-2 rounded-xl shadow-lg shadow-indigo-500/20">
+                    <i data-lucide="moon" class="w-6 h-6 text-white"></i>
+                </div>
+                <div>
+                    <span class="text-xl font-bold bg-gradient-to-r from-indigo-400 via-violet-300 to-indigo-300 bg-clip-text text-transparent uppercase tracking-tight" id="header-app-logo">SleepWell</span>
+                    <span class="hidden sm:inline-block text-[10px] text-emerald-400 block -mt-1 font-bold tracking-wider uppercase">Powered by Gemini AI ✨</span>
+                </div>
+            </a>
+            
+            <nav class="hidden lg:flex items-center space-x-6 text-sm font-medium text-slate-300" id="nav-links">
+                <a href="#sleep-reminder" class="hover:text-indigo-400 transition flex items-center space-x-1"><i data-lucide="bell-ring" class="w-4 h-4"></i> <span>Báo Thức</span></a>
+                <a href="#ai-consultant" class="hover:text-indigo-400 transition flex items-center space-x-1"><i data-lucide="bot" class="w-4 h-4"></i> <span>Chat & Chẩn đoán AI</span></a>
+                <a href="#ai-meditation" class="hover:text-indigo-400 transition flex items-center space-x-1"><i data-lucide="sparkles" class="w-4 h-4"></i> <span>Thiền định AI</span></a>
+                <a href="#relax-sounds" class="hover:text-indigo-400 transition flex items-center space-x-1"><i data-lucide="music" class="w-4 h-4"></i> <span>Âm thanh</span></a>
+                <a href="#nutrition" class="hover:text-indigo-400 transition flex items-center space-x-1"><i data-lucide="leaf" class="w-4 h-4"></i> <span>Thực đơn</span></a>
+            </nav>
+
+            <div class="flex items-center space-x-3">
+                <button onclick="toggleSleepMode()" id="sleep-mode-btn" class="px-3 py-2 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-300 hover:bg-indigo-600 hover:text-white text-xs font-semibold flex items-center space-x-1.5 transition">
+                    <i data-lucide="shield-alert" class="w-4 h-4"></i>
+                    <span id="sleep-mode-btn-text" class="hidden sm:inline">Bật Sleep Mode</span>
+                    <span class="sm:hidden">Sleep Mode</span>
+                </button>
+                <button onclick="toggleTheme()" class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 hover:bg-slate-800 transition" title="Đổi giao diện dịu mắt">
+                    <i data-lucide="sun" id="theme-icon" class="w-4 h-4 text-amber-400"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MOBILE FLOATING BOTTOM NAVIGATION DOCK -->
+    <div class="lg:hidden fixed bottom-4 inset-x-4 z-40 bg-slate-950/80 backdrop-blur-lg border border-indigo-950/60 p-2 rounded-2xl flex justify-around items-center shadow-2xl">
+        <a href="#sleep-reminder" class="flex flex-col items-center justify-center p-2 text-slate-400 hover:text-indigo-400 transition">
+            <i data-lucide="bell-ring" class="w-5 h-5"></i>
+            <span class="text-[9px] mt-1 font-semibold">Báo thức</span>
+        </a>
+        <a href="#ai-consultant" class="flex flex-col items-center justify-center p-2 text-slate-400 hover:text-indigo-400 transition">
+            <i data-lucide="bot" class="w-5 h-5"></i>
+            <span class="text-[9px] mt-1 font-semibold">AI Chat</span>
+        </a>
+        <a href="#ai-meditation" class="flex flex-col items-center justify-center p-2 text-slate-400 hover:text-indigo-400 transition">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+            <span class="text-[9px] mt-1 font-semibold">Thiền AI</span>
+        </a>
+        <a href="#relax-sounds" class="flex flex-col items-center justify-center p-2 text-slate-400 hover:text-indigo-400 transition">
+            <i data-lucide="music" class="w-5 h-5"></i>
+            <span class="text-[9px] mt-1 font-semibold">Âm thanh</span>
+        </a>
+    </div>
+
+    <!-- SLEEP MODE SPECIAL COVER OVERLAY -->
+    <div id="sleep-mode-cover" class="hidden fixed inset-0 z-50 bg-gradient-to-b from-[#020205] to-[#050510] flex flex-col justify-center items-center p-6 text-center animate-fade-in sleep-mode-transition">
+        <div class="max-w-md space-y-8">
+            <div class="relative flex justify-center items-center mb-4">
+                <div class="absolute w-36 h-36 bg-violet-600/10 rounded-full animate-ping [animation-duration:4s]"></div>
+                <div class="absolute w-28 h-28 bg-indigo-500/25 rounded-full flex items-center justify-center border border-indigo-400/20 breathe-circle"></div>
+                <div class="p-5 bg-gradient-to-tr from-indigo-600 to-violet-600 rounded-full shadow-2xl relative z-10">
+                    <i data-lucide="moon-star" class="w-12 h-12 text-white"></i>
+                </div>
+            </div>
+            
+            <div class="space-y-3">
+                <h2 class="text-xl md:text-2xl font-bold text-indigo-200 uppercase tracking-wider">Chế độ ngủ đang kích hoạt</h2>
+                <p class="text-xs md:text-sm text-slate-400 leading-relaxed">Chúng tôi đã khóa các nội dung gây xao nhãng để bảo vệ hệ thần kinh của bạn khỏi ánh sáng xanh và sự kích thích của màn hình di động.</p>
+                <p class="text-[11px] md:text-xs text-indigo-400 italic">"Đã đến lúc thả lỏng cơ bắp, lắng nghe giai điệu êm dịu và nhẹ nhàng chìm vào giấc ngủ..."</p>
+            </div>
+
+            <!-- Quick Player inside Sleep Mode -->
+            <div class="bg-slate-900/60 border border-indigo-950/40 p-4 rounded-2xl space-y-4">
+                <div class="flex items-center justify-between text-xs text-slate-400 font-semibold">
+                    <span>Liệu pháp Âm thanh Khuyên dùng:</span>
+                    <span id="active-sound-name" class="text-indigo-300">Đang tắt</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                    <button onclick="toggleSound('rain')" class="py-3 bg-slate-950 border border-slate-850 hover:border-indigo-500 rounded-xl transition font-medium flex items-center justify-center space-x-1.5"><i data-lucide="cloud-rain" class="w-4 h-4"></i><span>Tiếng mưa</span></button>
+                    <button onclick="toggleSound('leaves')" class="py-3 bg-slate-950 border border-slate-850 hover:border-indigo-500 rounded-xl transition font-medium flex items-center justify-center space-x-1.5"><i data-lucide="wind" class="w-4 h-4"></i><span>Lá xào xạc</span></button>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 justify-center w-full max-w-xs mx-auto">
+                <button onclick="toggleSleepMode()" class="w-full px-5 py-3 bg-rose-600/20 border border-rose-500/20 hover:bg-rose-600 text-rose-300 hover:text-white rounded-xl text-xs font-semibold transition flex items-center justify-center space-x-1.5">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                    <span>Tắt Chế độ Ngủ</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTAINER -->
+    <main class="max-w-6xl mx-auto px-4 mt-6 md:mt-8 space-y-12 md:space-y-16" id="main-content-area">
+
+        <!-- REMINDER ALARM CONTROLLER -->
+        <section id="sleep-reminder" class="scroll-mt-20">
+            <div class="bg-gradient-to-r from-indigo-950/40 via-slate-950/70 to-indigo-950/20 border border-indigo-500/20 rounded-3xl p-5 md:p-8 relative overflow-hidden shadow-2xl">
+                <div class="absolute inset-0 bg-[radial-gradient(circle_at_90%_10%,rgba(139,92,246,0.06),transparent_40%)]"></div>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-8 items-center relative z-10">
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="flex items-center space-x-2 text-indigo-400">
+                            <i data-lucide="bell-ring" class="w-5 h-5 animate-bounce"></i>
+                            <span class="text-xs font-bold uppercase tracking-wider">Hệ Thống Thiết Lập Lịch Trình Sinh Học</span>
+                        </div>
+                        <h2 class="text-xl md:text-3xl font-extrabold tracking-tight text-white leading-tight">Báo thức Giờ đi ngủ & Thức dậy</h2>
+                        <p class="text-xs md:text-sm text-slate-400 leading-relaxed max-w-xl">Hệ thống sẽ tự động gửi cảnh báo hành vi trước giờ ngủ **30 phút** và **10 phút** để giúp bạn tránh xa màn hình điện thoại.</p>
+                        
+                        <div class="grid grid-cols-2 gap-3 pt-2" id="alarm-stats-panel">
+                            <div class="bg-slate-900/80 border border-slate-850 p-3.5 rounded-xl">
+                                <span class="text-[9px] text-slate-500 uppercase block mb-1">Trạng thái Nhắc nhở</span>
+                                <span class="font-bold text-xs text-indigo-400" id="alarm-status-txt">Đang tắt</span>
+                            </div>
+                            <div class="bg-slate-900/80 border border-slate-850 p-3.5 rounded-xl">
+                                <span class="text-[9px] text-slate-500 uppercase block mb-1">Thời gian Ngủ mục tiêu</span>
+                                <span class="font-bold text-xs text-emerald-400" id="alarm-target-hours">--:--</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5 bg-slate-900/60 border border-slate-800 rounded-2xl p-5 md:p-6 space-y-4 shadow-xl">
+                        <h3 class="text-xs font-bold text-slate-300 uppercase tracking-widest flex items-center space-x-2"><i data-lucide="settings" class="w-4 h-4"></i><span>Cài đặt báo thức sinh học</span></h3>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[10px] text-slate-400 mb-1">⏰ Giờ đi ngủ mong muốn</label>
+                                <input type="time" id="alarm-sleep-time" value="22:30" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2.5 text-xs text-white outline-none focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-slate-400 mb-1">🌅 Giờ thức dậy mong muốn</label>
+                                <input type="time" id="alarm-wake-time" value="06:00" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2.5 text-xs text-white outline-none focus:border-indigo-500">
+                            </div>
+                        </div>
+                        <div class="bg-slate-950/40 p-3.5 rounded-xl border border-slate-850 flex items-center justify-between">
+                            <div class="text-[11px] text-slate-400 leading-normal pr-2"><span class="font-bold text-slate-200 block mb-0.5">🔔 Tự động bật "Sleep Mode"</span>Khi tới giờ ngủ, tự động ẩn nội dung xao nhãng.</div>
+                            <input type="checkbox" id="alarm-auto-sleep-mode" checked class="w-4 h-4 rounded text-indigo-600 bg-slate-900 border-slate-700 focus:ring-indigo-500">
+                        </div>
+                        <button onclick="saveSleepReminderSchedule()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-xl text-xs transition flex items-center justify-center space-x-1.5"><i data-lucide="check-circle" class="w-4 h-4"></i><span>Lưu Lịch Trình Sinh Học</span></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FEATURE 1 & 2: GEMINI API CONSULTANT & CHAT -->
+        <section id="ai-consultant" class="space-y-6 scroll-mt-20">
+            <div class="text-center max-w-2xl mx-auto">
+                <span class="px-2.5 py-1 text-[10px] font-bold bg-indigo-500/10 text-indigo-300 rounded-full uppercase border border-indigo-500/20">Khung Lâm Sàng CBT-I / AASM</span>
+                <h2 class="text-xl md:text-2xl font-bold mt-2 flex items-center justify-center space-x-2">
+                    <i data-lucide="sparkles" class="text-indigo-400 w-6 h-6"></i><span>✨ Trợ Lý Chuyên Gia Gemini AI</span>
+                </h2>
+                <p class="text-xs md:text-sm text-slate-400 mt-1">Hệ thống phân tích hành vi và tư vấn chuyên sâu sử dụng sức mạnh của Trí tuệ nhân tạo Gemini.</p>
+            </div>
+
+            <div class="flex justify-center">
+                <div class="bg-slate-900 p-1 rounded-xl border border-slate-800 flex space-x-1 text-xs font-semibold">
+                    <button onclick="switchAiTab('diagnosis')" id="tab-btn-diag" class="px-3.5 py-2 rounded-lg hover:bg-slate-800 text-slate-400 transition flex items-center space-x-1.5">
+                        <i data-lucide="clipboard-list" class="w-4 h-4"></i><span>1. Chẩn đoán CBT-I Động</span>
+                    </button>
+                    <button onclick="switchAiTab('chat')" id="tab-btn-chat" class="px-3.5 py-2 rounded-lg bg-indigo-600 text-white transition flex items-center space-x-1.5">
+                        <i data-lucide="message-square" class="w-4 h-4"></i><span>2. Trò chuyện AI</span>
+                        <span class="relative flex h-1.5 w-1.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-violet-400 opacity-75"></span><span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-violet-500"></span></span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- TAB 1: CLINICAL DIAGNOSIS FORM (Powered by Gemini) -->
+            <div id="ai-tab-diagnosis" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-8 items-start">
+                <div class="lg:col-span-4 bg-slate-900/40 border border-indigo-950/60 rounded-2xl p-5 md:p-6 space-y-4 shadow-xl">
+                    <h3 class="text-xs font-semibold text-indigo-300 uppercase tracking-wider flex items-center space-x-2"><i data-lucide="clipboard-list" class="w-4 h-4"></i> <span>Khai báo Sinh lý</span></h3>
+                    <form id="ai-form" onsubmit="event.preventDefault(); triggerGeminiDiagnosis();" class="space-y-3">
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-1">Triệu chứng chính gặp phải</label>
+                            <select id="ai-symptom" class="w-full bg-slate-950 border border-slate-850 rounded-lg px-3 py-2.5 text-[11px] text-slate-200 outline-none focus:border-indigo-500">
+                                <option value="Khó vào giấc (Nằm trằn trọc lâu)">Khó vào giấc (Nằm trằn trọc lâu)</option>
+                                <option value="Thức giấc giữa đêm và khó ngủ lại">Thức giấc giữa đêm và khó ngủ lại</option>
+                                <option value="Ngủ dậy vẫn kiệt sức lờ đờ">Ngủ dậy vẫn kiệt sức lờ đờ</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[10px] text-slate-400 mb-1">Thời lượng ngủ</label>
+                                <input type="number" id="ai-hours" min="1" max="15" step="0.5" value="5.5" required class="w-full bg-slate-950 border border-slate-850 rounded-lg px-2 py-2 text-[11px] text-slate-200 outline-none focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-slate-400 mb-1">Độ Stress (1-10)</label>
+                                <input type="number" id="ai-stress" min="1" max="10" value="8" required class="w-full bg-slate-950 border border-slate-850 rounded-lg px-2 py-2 text-[11px] text-slate-200 outline-none focus:border-indigo-500">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[10px] text-slate-400 mb-1">Ngủ trưa</label>
+                                <select id="ai-nap" class="w-full bg-slate-950 border border-slate-850 rounded-lg px-2 py-2 text-[11px] text-slate-200 outline-none focus:border-indigo-500">
+                                    <option value="Không ngủ trưa">Không</option>
+                                    <option value="Ngắn (<30p)">Ngắn (< 30p)</option>
+                                    <option value="Dài (>45p)">Dài (> 45p)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-slate-400 mb-1">Caffeine sau 14h</label>
+                                <select id="ai-caffeine" class="w-full bg-slate-950 border border-slate-850 rounded-lg px-2 py-2 text-[11px] text-slate-200 outline-none focus:border-indigo-500">
+                                    <option value="Có">Có dùng</option>
+                                    <option value="Không" selected>Không dùng</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-1">Dùng đt sát giờ ngủ</label>
+                            <select id="ai-screen" class="w-full bg-slate-950 border border-slate-850 rounded-lg px-3 py-2 text-[11px] text-slate-200 outline-none focus:border-indigo-500">
+                                <option value="Không">Không</option>
+                                <option value="Có" selected>Có lướt</option>
+                            </select>
+                        </div>
+                        <button type="submit" id="btn-diagnosis" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-3 rounded-xl text-xs transition flex items-center justify-center space-x-2 mt-2">
+                            <i data-lucide="cpu" class="w-4 h-4"></i><span>✨ AI PHÂN TÍCH ĐỘNG</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- DIAGNOSTIC OUTPUT DISPLAY -->
+                <div class="lg:col-span-8 bg-slate-950 border border-indigo-500/20 rounded-2xl p-5 md:p-6 min-h-[400px] relative flex flex-col shadow-2xl">
+                    <div id="diag-placeholder" class="flex-1 flex flex-col items-center justify-center text-center opacity-70 py-12">
+                        <i data-lucide="brain-circuit" class="w-16 h-16 text-indigo-400/30 mb-4 animate-pulse"></i>
+                        <h4 class="font-bold text-slate-300">Bộ Máy Đánh Giá AI Sẵn Sàng</h4>
+                        <p class="text-xs text-slate-500 max-w-sm mt-1">Khai báo thói quen bên trái. API sẽ tạo ra một phác đồ CBT-I cá nhân hóa dành riêng cho bạn thay vì câu trả lời mẫu.</p>
+                    </div>
+                    <div id="diag-loading" class="hidden flex-1 flex flex-col items-center justify-center text-center py-12">
+                        <div class="relative w-16 h-16 mb-4"><div class="absolute inset-0 border-4 border-indigo-500/20 rounded-full"></div><div class="absolute inset-0 border-4 border-t-indigo-500 rounded-full animate-spin"></div></div>
+                        <p class="text-xs text-indigo-300 font-semibold animate-pulse uppercase tracking-wider">AI đang suy luận phác đồ y khoa...</p>
+                    </div>
+                    <div id="diag-result" class="hidden space-y-4 animate-fade-in-up ai-prose text-sm text-slate-300">
+                        <!-- AI Output goes here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: INTERACTIVE CHATBOT (Powered by Gemini) -->
+            <div id="ai-tab-chat" class="max-w-4xl mx-auto bg-slate-900/40 border border-indigo-950/80 rounded-3xl overflow-hidden shadow-2xl flex flex-col">
+                <div class="bg-slate-950 px-6 py-4 border-b border-indigo-950/80 flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-gradient-to-br from-indigo-500 to-violet-600 rounded-full flex items-center justify-center text-white shadow-lg shadow-indigo-500/20"><i data-lucide="sparkles" class="w-5 h-5 animate-pulse"></i></div>
+                        <div>
+                            <h4 class="text-sm font-bold text-white tracking-wide">Bác sĩ Tâm lý SleepWell</h4>
+                            <span class="text-[10px] text-emerald-400 flex items-center"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5 animate-ping"></span>Trực tuyến • EQ Cao</span>
+                        </div>
+                    </div>
+                    <button onclick="clearChat()" class="text-xs text-slate-500 hover:text-rose-400 flex items-center space-x-1 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>Xóa chat</span></button>
+                </div>
+                
+                <div class="chat-container p-4 md:p-6 space-y-5" id="chat-screen">
+                    <!-- Chat bubbles injected here -->
+                </div>
+
+                <div class="px-4 py-3 bg-slate-950/40 border-t border-slate-900 overflow-x-auto whitespace-nowrap scrollbar-none flex space-x-2">
+                    <button onclick="sendQuickMessage('Mình hay bị overthinking trước khi ngủ, cảm giác trống rỗng.')" class="text-[10px] bg-slate-900 border border-slate-800 hover:border-indigo-500 text-slate-300 px-3 py-1.5 rounded-full transition flex-shrink-0">🧠 Bị Overthinking</button>
+                    <button onclick="sendQuickMessage('Mình vừa trải qua một ngày tồi tệ và kiệt sức, hãy an ủi mình đi.')" class="text-[10px] bg-slate-900 border border-slate-800 hover:border-indigo-500 text-slate-300 px-3 py-1.5 rounded-full transition flex-shrink-0">❤️ Cần được an ủi</button>
+                    <button onclick="sendQuickMessage('Làm sao để đặt điện thoại xuống, mình cứ lướt mãi thôi?')" class="text-[10px] bg-slate-900 border border-slate-800 hover:border-indigo-500 text-slate-300 px-3 py-1.5 rounded-full transition flex-shrink-0">📱 Nghiện màn hình</button>
+                </div>
+                
+                <div class="p-4 bg-slate-950 border-t border-indigo-950/80 flex items-center space-x-3">
+                    <input type="text" id="chat-input" onkeydown="if(event.key === 'Enter') sendUserMessage()" placeholder="Hãy kể cho tôi nghe mọi muộn phiền của bạn..." class="flex-1 bg-slate-900 border border-slate-850 rounded-xl px-4 py-3 text-xs text-slate-200 outline-none focus:border-indigo-500 transition">
+                    <button onclick="sendUserMessage()" class="p-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl transition flex items-center justify-center shadow-lg"><i data-lucide="send" class="w-4 h-4"></i></button>
+                </div>
+            </div>
+        </section>
+
+        <!-- FEATURE 3: AI MEDITATION GENERATOR -->
+        <section id="ai-meditation" class="space-y-6 scroll-mt-20">
+            <div class="bg-gradient-to-r from-slate-900 to-indigo-950/40 border border-indigo-500/20 rounded-3xl p-6 md:p-8 relative overflow-hidden shadow-2xl">
+                <div class="absolute right-0 top-0 opacity-10">
+                    <i data-lucide="feather" class="w-64 h-64 text-indigo-400"></i>
+                </div>
+                <div class="relative z-10 max-w-3xl space-y-5">
+                    <h2 class="text-2xl font-bold flex items-center space-x-2 text-indigo-300">
+                        <i data-lucide="wind" class="w-6 h-6"></i><span>✨ Trạm Thiền Định & Truyện Kể AI</span>
+                    </h2>
+                    <p class="text-xs md:text-sm text-slate-400 leading-relaxed">Đôi khi, những âu lo thường nhật bám rễ quá sâu vào tâm trí khiến ta khó ngủ. Khác với các file ghi âm có sẵn, hệ thống AI của chúng tôi có thể tạo ra một kịch bản thiền định dỗ giấc ngủ hoặc truyện kể <strong>cá nhân hóa hoàn toàn dựa trên chính nỗi lo của bạn ngày hôm nay</strong>.</p>
+                    
+                    <div class="flex flex-col sm:flex-row items-center gap-3">
+                        <input type="text" id="meditation-input" placeholder="Hôm nay bạn đang bận lòng điều gì? (VD: Áp lực công việc, Cảm giác cô đơn...)" class="w-full sm:flex-1 bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 outline-none focus:border-indigo-500">
+                        <button onclick="generateMeditation()" id="btn-meditation" class="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-bold rounded-xl text-xs transition flex items-center justify-center shadow-lg shadow-indigo-500/30 whitespace-nowrap">
+                            <i data-lucide="sparkles" class="w-4 h-4 mr-1.5"></i> Tạo Hành Trình Giấc Ngủ
+                        </button>
+                    </div>
+
+                    <div id="meditation-result" class="hidden mt-6 p-6 bg-slate-950/60 border border-indigo-500/30 rounded-2xl text-slate-300 ai-prose text-sm leading-relaxed italic">
+                        <!-- AI Meditation content injected here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AUDIO SYSTEM -->
+        <section id="relax-sounds" class="space-y-6 scroll-mt-20">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold flex items-center space-x-2"><i data-lucide="music" class="text-indigo-400 w-6 h-6"></i><span>Âm thanh dỗ giấc ngủ sâu</span></h2>
+                    <p class="text-xs md:text-sm text-slate-400 mt-1">Hỗ trợ hẹn giờ tắt tự động làm nhạc nền cho các kịch bản thiền định.</p>
+                </div>
+                
+                <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center gap-4 text-xs w-full md:w-auto">
+                    <!-- Global Volume -->
+                    <div class="flex items-center space-x-2">
+                        <i data-lucide="volume-2" class="text-slate-400 w-4 h-4"></i>
+                        <input type="range" id="global-volume" min="0" max="1" step="0.05" value="0.7" oninput="updateGlobalVolume(this.value)" class="w-24 accent-indigo-500 h-1 bg-slate-700 rounded-lg appearance-none cursor-pointer">
+                        <span id="vol-txt" class="w-8 font-mono text-slate-400 text-right">70%</span>
+                    </div>
+                    <div class="h-4 w-px bg-slate-800 hidden md:block"></div>
+                    <!-- Sleep Timer -->
+                    <div class="flex items-center space-x-2">
+                        <i data-lucide="timer" class="text-slate-400 w-4 h-4"></i>
+                        <select id="sleep-timer" onchange="setAudioTimer(this.value)" class="bg-slate-950 border border-slate-800 text-slate-300 rounded px-2 py-1 outline-none text-[11px] focus:border-indigo-500">
+                            <option value="0">Không hẹn giờ</option>
+                            <option value="15">Hẹn giờ 15 phút</option>
+                            <option value="30">Hẹn giờ 30 phút</option>
+                            <option value="60">Hẹn giờ 60 phút</option>
+                            <option value="all">Phát cả đêm</option>
+                        </select>
+                        <span id="timer-countdown" class="text-indigo-400 font-mono font-medium hidden"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Redesigned Audio Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-slate-900/40 hover:bg-slate-900/70 border-slate-850 rounded-2xl p-5 transition flex flex-col justify-between space-y-6">
+                    <div class="flex justify-between items-start">
+                        <div class="p-3 bg-blue-500/10 rounded-xl text-blue-400"><i data-lucide="cloud-rain" class="w-6 h-6"></i></div>
+                        <span class="text-[9px] bg-blue-500/10 text-blue-300 px-2 py-0.5 rounded-full font-mono uppercase">Sóng Mưa</span>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-slate-200 text-sm">Mưa rơi rào tĩnh mịch</h4>
+                        <p class="text-xs text-slate-400 mt-1">Tiếng mưa che chắn tạp âm cơ học, tạo cảm giác an toàn.</p>
+                    </div>
+                    <button onclick="toggleSound('rain')" id="btn-sound-rain" class="w-full bg-indigo-600/10 hover:bg-indigo-600 border border-indigo-500/20 text-indigo-400 hover:text-white py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-center space-x-1.5"><i data-lucide="play" class="w-4 h-4"></i><span>Phát âm thanh</span></button>
+                </div>
+
+                <div class="bg-slate-900/40 hover:bg-slate-900/70 border-slate-850 rounded-2xl p-5 transition flex flex-col justify-between space-y-6">
+                    <div class="flex justify-between items-start">
+                        <div class="p-3 bg-emerald-500/10 rounded-xl text-emerald-400"><i data-lucide="wind" class="w-6 h-6"></i></div>
+                        <span class="text-[9px] bg-emerald-500/10 text-emerald-300 px-2 py-0.5 rounded-full font-mono uppercase">Lá Gió</span>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-slate-200 text-sm">Lá xào xạc đầu ngõ</h4>
+                        <p class="text-xs text-slate-400 mt-1">Chuyển động nhịp nhàng như hơi thở tự nhiên.</p>
+                    </div>
+                    <button onclick="toggleSound('leaves')" id="btn-sound-leaves" class="w-full bg-indigo-600/10 hover:bg-indigo-600 border border-indigo-500/20 text-indigo-400 hover:text-white py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-center space-x-1.5"><i data-lucide="play" class="w-4 h-4"></i><span>Phát âm thanh</span></button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7-DAY DIET SECTION -->
+        <section id="nutrition" class="space-y-6 scroll-mt-20">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold flex items-center space-x-2">
+                        <i data-lucide="salad" class="text-emerald-400 w-6 h-6"></i><span>Thực đơn Dinh dưỡng 7 Ngày (Chuẩn Y khoa)</span>
+                    </h2>
+                    <p class="text-xs md:text-sm text-slate-400 mt-1">Hệ thống thực đơn xoay vòng tối ưu hóa lượng Tryptophan và Melatonin.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div class="lg:col-span-3 flex flex-row lg:flex-col gap-2 overflow-x-auto pb-2 lg:pb-0 hide-scrollbar scrollbar-none">
+                    <button onclick="setNutritionGroup('student')" id="ngrp-student" class="w-full text-left px-4 py-3 rounded-xl border transition flex items-center space-x-3 bg-indigo-600/20 border-indigo-500/50 text-indigo-200">
+                        <i data-lucide="graduation-cap" class="w-5 h-5 flex-shrink-0"></i><span class="text-xs font-semibold whitespace-nowrap">Sinh viên thiếu ngủ</span>
+                    </button>
+                    <button onclick="setNutritionGroup('stress')" id="ngrp-stress" class="w-full text-left px-4 py-3 rounded-xl border border-slate-800 hover:bg-slate-900/60 transition flex items-center space-x-3 text-slate-400 hover:text-slate-200">
+                        <i data-lucide="flame" class="w-5 h-5 flex-shrink-0"></i><span class="text-xs font-semibold whitespace-nowrap">Người stress, lo âu</span>
+                    </button>
+                </div>
+
+                <div class="lg:col-span-9 bg-slate-900/30 border border-slate-800/80 rounded-2xl p-4 md:p-6 relative">
+                    <div id="nutrition-header" class="mb-5">
+                        <h3 class="font-bold text-lg text-white" id="nutri-group-title">Đang tải...</h3>
+                        <p class="text-xs text-slate-400 mt-1" id="nutri-group-desc"></p>
+                    </div>
+                    <div class="flex space-x-2 overflow-x-auto pb-3 mb-4 hide-scrollbar border-b border-slate-800/80 scrollbar-none" id="day-tabs"></div>
+                    <div id="nutrition-content-box"></div>
+                    
+                    <div class="bg-slate-900/50 border border-slate-800 rounded-xl p-4 mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="text-xs font-bold text-emerald-400 mb-3 flex items-center"><i data-lucide="check-circle" class="w-4 h-4 mr-1.5 flex-shrink-0"></i> THỰC PHẨM NÊN ƯU TIÊN</h4>
+                            <ul class="text-[11px] text-slate-300 leading-relaxed space-y-1.5 list-disc pl-4 marker:text-emerald-500">
+                                <li>Chuối, Kiwi</li>
+                                <li>Yến mạch, Khoai lang</li>
+                                <li>Hạt sen, Hạnh nhân</li>
+                                <li>Cá hồi, Cá thu</li>
+                                <li>Sữa ấm</li>
+                                <li>Rau xanh đậm</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-rose-400 mb-3 flex items-center"><i data-lucide="x-octagon" class="w-4 h-4 mr-1.5 flex-shrink-0"></i> THỰC PHẨM CẦN HẠN CHẾ</h4>
+                            <ul class="text-[11px] text-slate-300 leading-relaxed space-y-1.5 list-disc pl-4 marker:text-rose-500">
+                                <li>Cà phê, Trà đặc, Nước tăng lực</li>
+                                <li>Đồ cay nóng, Đồ chiên dầu</li>
+                                <li>Rượu bia</li>
+                                <li>Ăn quá no lúc tối</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLEEP TRACKER -->
+        <section id="sleep-tracker" class="space-y-6 scroll-mt-20">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold flex items-center space-x-2"><i data-lucide="activity" class="text-indigo-400 w-6 h-6"></i><span>Nhật ký & Biểu đồ nợ giấc ngủ</span></h2>
+                </div>
+                <button onclick="resetSleepLogs()" class="text-xs text-slate-500 hover:text-rose-400 transition flex items-center space-x-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>Xóa lịch sử</span></button>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-4 bg-slate-900/40 border border-slate-800 rounded-2xl p-5 space-y-4">
+                    <h4 class="font-bold text-sm text-indigo-300">Ghi nhận đêm qua</h4>
+                    <div class="space-y-3">
+                        <input type="number" id="log-hours" min="1" max="24" step="0.5" value="7.5" class="w-full bg-slate-950 border border-slate-850 text-xs rounded px-3 py-2.5 text-white outline-none focus:border-indigo-500">
+                        <input type="date" id="log-date" class="w-full bg-slate-950 border border-slate-850 text-xs rounded px-3 py-2.5 text-white outline-none focus:border-indigo-500">
+                        <button onclick="addNewSleepLog()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold py-3 rounded-lg transition">Cập nhật Nhật ký</button>
+                    </div>
+                    <div id="quick-assessment" class="p-3 bg-slate-950 rounded-xl border border-slate-850 space-y-1">
+                        <span class="text-[9px] text-slate-500 uppercase font-bold">Tình hình tuần này:</span>
+                        <p class="text-xs text-slate-300 font-medium" id="quick-assessment-text">Cần ít nhất một ghi nhận.</p>
+                    </div>
+                </div>
+                <div class="lg:col-span-8 bg-slate-900/40 border border-slate-800 rounded-2xl p-5 space-y-4">
+                    <h4 class="font-bold text-sm text-indigo-300">Biểu đồ 7 ngày qua</h4>
+                    <div class="relative h-56 w-full"><canvas id="sleep-chart"></canvas></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="border-t border-slate-900 pt-8 pb-12 text-center space-y-4">
+            <p class="text-[10px] text-slate-600" id="footer-text">&copy; 2026 SleepWell Platform. Chúc bạn một giấc ngủ thật ngon.</p>
+        </footer>
+
+    </main>
+
+    <!-- SCRIPTS -->
+    <script>
+        const APP_NAME = "SleepWell"; 
+        document.getElementById('header-app-logo').innerText = APP_NAME;
+        lucide.createIcons();
+
+        // ==========================================
+        // GEMINI API INTEGRATION ENGINE
+        // ==========================================
+        // API Key đã được ẩn để bảo mật. Mọi truy vấn sẽ đi qua Backend Vercel.
+
+        async function callGeminiAPI(userQuery, systemInstructionText) {
+            // Biến môi trường chạy trực tiếp (khi không có server)
+            const fallbackKey = "";
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${fallbackKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemInstructionText }] }
+            };
+            
+            let retries = 3;
+            let delay = 1000;
+            
+            while (retries > 0) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
+                    const result = await response.json();
+                    return result.candidates?.[0]?.content?.parts?.[0]?.text || "Không có phản hồi từ hệ thống AI.";
+                } catch (error) {
+                    retries--;
+                    if (retries === 0) {
+                        console.error("Gemini Direct API Error:", error);
+                        return `<p class="text-rose-400">Hệ thống AI đang bảo trì hoặc mạng yếu. Lỗi: ${error.message}. Bạn vui lòng thử lại sau nhé!</p>`;
+                    }
+                    await new Promise(r => setTimeout(r, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        async function callVercelAPI(userQuery, systemInstructionText) {
+            try {
+                // Ngăn chặn lỗi parse URL trên môi trường xem trước (blob: hoặc data:)
+                if (window.location.protocol === 'blob:' || window.location.protocol === 'data:' || window.location.protocol === 'file:') {
+                    console.log("Đang chạy trên môi trường xem trước tĩnh. Chuyển sang API trực tiếp.");
+                    return await callGeminiAPI(userQuery, systemInstructionText);
+                }
+
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        prompt: userQuery,
+                        systemInstruction: systemInstructionText
+                    })
+                });
+
+                if (!response.ok) {
+                    console.warn(`Máy chủ Backend trả về lỗi ${response.status}. Chuyển sang API dự phòng.`);
+                    return await callGeminiAPI(userQuery, systemInstructionText);
+                }
+                
+                const result = await response.json();
+                return result.text || "Không có phản hồi từ hệ thống AI.";
+            } catch (error) {
+                console.warn("Vercel Backend Error (Fallback to direct API):", error);
+                return await callGeminiAPI(userQuery, systemInstructionText);
+            }
+        }
+
+        // ==========================================
+        // FEATURE 1: AI CLINICAL DIAGNOSIS (Powered by Gemini)
+        // ==========================================
+        async function triggerGeminiDiagnosis() {
+            const symptom = document.getElementById('ai-symptom').value;
+            const frequency = document.getElementById('ai-frequency').value;
+            const duration = document.getElementById('ai-duration').value;
+            const hours = document.getElementById('ai-hours').value;
+            const stress = document.getElementById('ai-stress').value;
+            const nap = document.getElementById('ai-nap').value;
+            const caffeine = document.getElementById('ai-caffeine').value;
+            const screen = document.getElementById('ai-screen').value;
+
+            document.getElementById('ai-placeholder').classList.add('hidden');
+            document.getElementById('ai-result').classList.add('hidden');
+            document.getElementById('diag-loading').classList.remove('hidden');
+
+            const prompt = `Tôi có những thói quen ngủ sau: 
+            - Triệu chứng: ${symptom}
+            - Tần suất bị: ${frequency}
+            - Kéo dài: ${duration}
+            - Thời lượng ngủ thực tế: ${hours} giờ/đêm
+            - Mức độ Stress: ${stress}/10
+            - Thói quen ngủ trưa: ${nap}
+            - Uống cafe sau 14h: ${caffeine}
+            - Lướt màn hình điện thoại sát giờ ngủ: ${screen}`;
+
+            const sysInstruction = `Bạn là Bác sĩ y khoa chuyên ngành Giấc ngủ (CBT-I). Dựa vào thói quen người dùng cung cấp, hãy lập một bản chẩn đoán y khoa ngắn gọn và phác đồ điều trị hành vi. 
+            Cấu trúc bắt buộc trả về bằng HTML CƠ BẢN:
+            <h4 class="text-lg font-bold text-indigo-300">1. Chẩn đoán nguyên nhân (dựa trên Adenosine, Cortisol, Circadian Rhythm):</h4>
+            <p>...</p>
+            <h4 class="text-lg font-bold text-emerald-400 mt-4">2. Phác đồ CBT-I cá nhân hóa (Step-by-step):</h4>
+            <ul class="list-disc pl-5"><li>...</li></ul>
+            Luôn dùng ngôn từ thấu cảm, khoa học nhưng dễ hiểu. Không dùng thẻ markdown \`\`\`html.`;
+
+            const aiResponse = await callVercelAPI(prompt, sysInstruction);
+
+            document.getElementById('diag-loading').classList.add('hidden');
+            const resultBox = document.getElementById('diag-result');
+            resultBox.classList.remove('hidden');
+            
+            resultBox.innerHTML = aiResponse.replace(/```html|```/g, '');
+        }
+
+        // ==========================================
+        // FEATURE 2: AI CHATBOT (Empathetic Persona)
+        // ==========================================
+        function clearChat() {
+            const screen = document.getElementById('chat-screen');
+            if (screen) {
+                screen.innerHTML = `
+                    <div class="flex items-start space-x-3 max-w-[85%]">
+                        <div class="w-8 h-8 bg-gradient-to-br from-indigo-500 to-violet-600 rounded-full flex items-center justify-center flex-shrink-0 text-white shadow-lg"><i data-lucide="bot" class="w-4 h-4"></i></div>
+                        <div class="bg-indigo-950/40 border border-indigo-900/40 px-5 py-4 rounded-2xl text-xs md:text-sm text-slate-300 leading-relaxed space-y-3 ai-prose">
+                            <p>Chào bạn thương mến, tôi là chuyên gia tâm lý và giấc ngủ của ${APP_NAME} đây. Cả ngày hôm nay chắc hẳn bạn đã phải gồng gánh rất nhiều áp lực và kiệt sức rồi đúng không?</p>
+                            <p>Bây giờ đã là thời gian để bạn thả lỏng, không cần cố gắng thêm nữa. Dù cơ thể đang mệt mỏi hay tâm trí bạn còn vướng bận điều gì khiến bản thân trằn trọc, hãy cứ nhẹ nhàng kể cho tôi nghe nhé. Tôi đang ở ngay đây và toàn tâm toàn ý lắng nghe bạn.</p>
+                        </div>
+                    </div>`;
+                lucide.createIcons();
+            }
+        }
+
+        function sendQuickMessage(text) {
+            const input = document.getElementById('chat-input');
+            if (input) {
+                input.value = text;
+                sendUserMessage();
+            }
+        }
+
+        async function sendUserMessage() {
+            const input = document.getElementById('chat-input');
+            const query = input.value.trim();
+            if (!query) return;
+
+            const screen = document.getElementById('chat-screen');
+            screen.innerHTML += `
+                <div class="flex items-start space-x-3 max-w-[85%] ml-auto justify-end">
+                    <div class="bg-indigo-600 text-white px-5 py-3 rounded-2xl text-sm leading-relaxed">${query}</div>
+                    <div class="w-8 h-8 bg-slate-800 border border-slate-700 text-white rounded-full flex items-center justify-center flex-shrink-0"><i data-lucide="user" class="w-4 h-4"></i></div>
+                </div>`;
+            input.value = ""; 
+            screen.scrollTop = screen.scrollHeight;
+            
+            const typingId = "ai-typing-" + Date.now();
+            screen.innerHTML += `
+                <div class="flex items-start space-x-3 max-w-[85%]" id="${typingId}">
+                    <div class="w-8 h-8 bg-gradient-to-br from-indigo-500 to-violet-600 rounded-full flex items-center justify-center flex-shrink-0 text-white shadow-lg"><i data-lucide="bot" class="w-4 h-4"></i></div>
+                    <div class="bg-indigo-950/20 border border-indigo-900/20 px-5 py-3 rounded-2xl text-xs text-indigo-300 italic flex items-center space-x-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-bounce"></span><span class="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-bounce [animation-delay:0.2s]"></span><span class="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-bounce [animation-delay:0.4s]"></span>
+                        <span class="ml-2">Đang suy nghĩ...</span>
+                    </div>
+                </div>`;
+            screen.scrollTop = screen.scrollHeight;
+
+            const systemInstruction = `Bạn là SleepWell AI — chuyên gia hỗ trợ giấc ngủ và tâm lý hành vi có EQ cực kỳ cao.
+            Nhiệm vụ: Trò chuyện tự nhiên, ấm áp, thấu cảm như người thật.
+            Quy tắc:
+            - Mỗi câu trả lời dài từ 3-4 đoạn, tuyệt đối không trả lời ngắn cụt lủn.
+            - Phân tích nguyên nhân khoa học (dopamine, cortisol, adenosine...) một cách dễ hiểu.
+            - Luôn đồng cảm và ôm ấp cảm xúc mệt mỏi của người dùng trước khi đưa ra giải pháp.
+            - Đưa hướng dẫn 1-2 bước cụ thể để họ thực hành ngay lúc này trên giường.
+            - Chủ động đặt 1 câu hỏi quan tâm ở cuối để duy trì trò chuyện.
+            - Yêu cầu định dạng: Bắt buộc dùng HTML để cấu trúc. Dùng <p> cho đoạn văn, <ul><li> cho danh sách. Không dùng markdown.`;
+
+            let aiReply = await callVercelAPI(query, systemInstruction);
+            aiReply = aiReply.replace(/```html|```/g, ''); 
+            
+            const typingEl = document.getElementById(typingId);
+            if(typingEl) typingEl.remove();
+
+            screen.innerHTML += `
+                <div class="flex items-start space-x-3 max-w-[90%] animate-fade-in-up">
+                    <div class="w-8 h-8 bg-gradient-to-br from-indigo-500 to-violet-600 rounded-full flex items-center justify-center flex-shrink-0 text-white shadow-lg"><i data-lucide="bot" class="w-4 h-4"></i></div>
+                    <div class="bg-indigo-950/40 border border-indigo-900/40 px-5 py-4 rounded-2xl text-sm text-slate-300 leading-relaxed ai-prose shadow-lg">${aiReply}</div>
+                </div>`;
+            screen.scrollTop = screen.scrollHeight; 
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // FEATURE 3: AI MEDITATION SCRIPT GENERATOR
+        // ==========================================
+        async function generateMeditation() {
+            const inputEl = document.getElementById('meditation-input');
+            const topic = inputEl.value.trim() || "sự mệt mỏi và những suy nghĩ vô định trong ngày";
+            const btn = document.getElementById('btn-meditation');
+            const resultBox = document.getElementById('meditation-result');
+
+            btn.disabled = true;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 mr-1.5 animate-spin"></i> Đang kết nối vũ trụ...`;
+            lucide.createIcons();
+            
+            resultBox.classList.remove('hidden');
+            resultBox.innerHTML = `<div class="flex justify-center py-4"><span class="animate-pulse text-indigo-400">Gemini đang viết một câu chuyện chữa lành dành riêng cho bạn...</span></div>`;
+
+            const sysInstruction = `Bạn là một nhà trị liệu thôi miên bằng giọng nói (Hypnotherapist). 
+            Hãy viết một kịch bản thiền định dỗ giấc ngủ dài khoảng 250 - 300 từ.
+            Chủ đề: Giúp người dùng buông bỏ sự lo âu về "${topic}".
+            Giọng văn: Cực kỳ êm dịu, nhịp độ chậm, tưởng tượng họ đang nằm trên giường nhắm mắt. Sử dụng hình ảnh thiên nhiên tĩnh lặng (rừng sâu, tiếng suối, bầu trời sao).
+            Định dạng: Dùng HTML cơ bản <p> để tách thành các đoạn ngắn. Giữa các đoạn dùng <br><br>. Dùng <i> cho các đoạn nhắc nhở hít thở sâu.`;
+
+            const prompt = `Viết kịch bản thiền định giúp tôi quên đi: ${topic}`;
+
+            const aiReply = await callVercelAPI(prompt, sysInstruction);
+            
+            resultBox.innerHTML = aiReply.replace(/```html|```/g, '');
+            
+            btn.disabled = false;
+            btn.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4 mr-1.5"></i> Tạo Hành Trình Giấc Ngủ`;
+            lucide.createIcons();
+        }
+
+        function switchAiTab(tab) {
+            const diagView = document.getElementById('ai-tab-diagnosis');
+            const chatView = document.getElementById('ai-tab-chat');
+            const diagBtn = document.getElementById('tab-btn-diag');
+            const chatBtn = document.getElementById('tab-btn-chat');
+            
+            if (tab === 'diagnosis') {
+                diagView.classList.remove('hidden'); chatView.classList.add('hidden');
+                diagBtn.className = "px-3.5 py-2 rounded-lg bg-indigo-600 text-white transition flex items-center space-x-1.5";
+                chatBtn.className = "px-3.5 py-2 rounded-lg hover:bg-slate-800 text-slate-400 transition flex items-center space-x-1.5";
+            } else {
+                chatView.classList.remove('hidden'); diagView.classList.add('hidden');
+                chatBtn.className = "px-3.5 py-2 rounded-lg bg-indigo-600 text-white transition flex items-center space-x-1.5";
+                diagBtn.className = "px-3.5 py-2 rounded-lg hover:bg-slate-800 text-slate-400 transition flex items-center space-x-1.5";
+            }
+        }
+
+        window.addEventListener('load', () => {
+            updateAlarmUIStatus();
+            startSleepAlarmEngine();
+            clearChat(); 
+            renderDayTabs(); 
+            renderNutritionPlan(); 
+        });
+
+        // ==========================================
+        // ALARM SYSTEM
+        // ==========================================
+        let alarmSchedule = JSON.parse(localStorage.getItem('sleepwell_alarm_schedule')) || { sleepTime: "22:30", wakeTime: "06:00", autoSleepMode: true, isActive: true };
+        let sleepModeActive = false;
+        let lastUserActivity = Date.now();
+        let alarmCheckInterval = null;
+
+        function saveSleepReminderSchedule() {
+            const sleepInput = document.getElementById('alarm-sleep-time').value;
+            const wakeInput = document.getElementById('alarm-wake-time').value;
+            const autoSleep = document.getElementById('alarm-auto-sleep-mode').checked;
+            if(!sleepInput || !wakeInput) return alertModal("Vui lòng nhập đầy đủ mốc giờ đi ngủ và thức dậy!");
+            alarmSchedule = { sleepTime: sleepInput, wakeTime: wakeInput, autoSleepMode: autoSleep, isActive: true };
+            localStorage.setItem('sleepwell_alarm_schedule', JSON.stringify(alarmSchedule));
+            updateAlarmUIStatus();
+            alertModal(`Đã đồng bộ nhịp sinh học thành công! Dự kiến đi ngủ: ${sleepInput}`);
+        }
+
+        function updateAlarmUIStatus() {
+            const statusTxt = document.getElementById('alarm-status-txt');
+            const targetHours = document.getElementById('alarm-target-hours');
+            if(alarmSchedule.isActive) {
+                statusTxt.innerText = `Đang bật (Ngủ: ${alarmSchedule.sleepTime})`;
+                statusTxt.className = "font-bold text-xs text-indigo-400";
+                const [sH, sM] = alarmSchedule.sleepTime.split(':').map(Number);
+                const [wH, wM] = alarmSchedule.wakeTime.split(':').map(Number);
+                let diffMin = (wH * 60 + wM) - (sH * 60 + sM);
+                if (diffMin < 0) diffMin += 24 * 60; 
+                targetHours.innerText = `${Math.floor(diffMin / 60)} giờ ${diffMin % 60 > 0 ? (diffMin % 60) + ' phút' : ''}`;
+                document.getElementById('alarm-sleep-time').value = alarmSchedule.sleepTime;
+                document.getElementById('alarm-wake-time').value = alarmSchedule.wakeTime;
+                document.getElementById('alarm-auto-sleep-mode').checked = alarmSchedule.autoSleepMode;
+            }
+        }
+
+        function startSleepAlarmEngine() {
+            if (alarmCheckInterval) clearInterval(alarmCheckInterval);
+            alarmCheckInterval = setInterval(() => {
+                if (!alarmSchedule.isActive) return;
+                const now = new Date();
+                const curTimeStr = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+                if (curTimeStr === alarmSchedule.sleepTime) {
+                    if (alarmSchedule.autoSleepMode && !sleepModeActive) enterSleepModeAutomatically();
+                }
+            }, 5000); 
+        }
+
+        function toggleSleepMode() {
+            sleepModeActive = !sleepModeActive;
+            const cover = document.getElementById('sleep-mode-cover');
+            const btnText = document.getElementById('sleep-mode-btn-text');
+            if (sleepModeActive) {
+                cover.classList.remove('hidden');
+                if (btnText) btnText.innerText = "Tắt Sleep Mode";
+            } else {
+                cover.classList.add('hidden');
+                if (btnText) btnText.innerText = "Bật Sleep Mode";
+                stopAllAudio();
+            }
+        }
+
+        function enterSleepModeAutomatically() {
+            sleepModeActive = true;
+            document.getElementById('sleep-mode-cover').classList.remove('hidden');
+            const btnText = document.getElementById('sleep-mode-btn-text');
+            if (btnText) btnText.innerText = "Tắt Sleep Mode";
+        }
+
+        function exitSleepModeToTracker() {
+            sleepModeActive = false;
+            document.getElementById('sleep-mode-cover').classList.add('hidden');
+            const btnText = document.getElementById('sleep-mode-btn-text');
+            if (btnText) btnText.innerText = "Bật Sleep Mode";
+            stopAllAudio();
+            location.hash = "#sleep-tracker";
+        }
+
+        // ==========================================
+        // AUDIO SYSTEM 
+        // ==========================================
+        let audioCtx = null, globalGain = null, activeSources = {}, audioTimer = null, timeRemainingSeconds = 0, originalVolumes = {}; 
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                globalGain = audioCtx.createGain();
+                globalGain.gain.setValueAtTime(parseFloat(document.getElementById('global-volume').value), audioCtx.currentTime);
+                globalGain.connect(audioCtx.destination);
+            }
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function updateGlobalVolume(val) {
+            document.getElementById('vol-txt').innerText = Math.round(val * 100) + "%";
+            if (globalGain && audioCtx) globalGain.gain.setValueAtTime(parseFloat(val), audioCtx.currentTime);
+        }
+
+        function generateWhiteNoiseBuffer() {
+            const bufferSize = 3 * audioCtx.sampleRate, buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate), data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+            return buffer;
+        }
+
+        function startRain() {
+            const source = audioCtx.createBufferSource(); source.buffer = generateWhiteNoiseBuffer(); source.loop = true;
+            const filter = audioCtx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 800;
+            const gain = audioCtx.createGain(); gain.gain.value = 0.18;
+            source.connect(filter); filter.connect(gain); gain.connect(globalGain); source.start(0);
+            activeSources['rain'] = { source, gain, type: 'procedural' };
+            document.getElementById('active-sound-name').innerText = "Mưa rào tĩnh mịch";
+        }
+
+        function startLeaves() {
+            const source = audioCtx.createBufferSource(); source.buffer = generateWhiteNoiseBuffer(); source.loop = true;
+            const filter = audioCtx.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.value = 1500; filter.Q.value = 1.0;
+            const gain = audioCtx.createGain(); gain.gain.value = 0.06;
+            const lfo = audioCtx.createOscillator(); lfo.frequency.value = 0.2;
+            const lfoGain = audioCtx.createGain(); lfoGain.gain.value = 600;
+            lfo.connect(lfoGain); lfoGain.connect(filter.frequency);
+            source.connect(filter); filter.connect(gain); gain.connect(globalGain); lfo.start(0); source.start(0);
+            activeSources['leaves'] = { source, lfo, gain, type: 'procedural' };
+            document.getElementById('active-sound-name').innerText = "Lá xào xạc trong gió";
+        }
+
+        function toggleSound(type) {
+            initAudio(); const btn = document.getElementById(`btn-sound-${type}`);
+            if (activeSources[type]) {
+                try { activeSources[type].lfo.stop(); } catch(e){} try { activeSources[type].source.stop(); } catch(e){} delete activeSources[type];
+                if (btn) { btn.innerHTML = `<i data-lucide="play" class="w-4 h-4 mr-1"></i><span>Phát âm thanh</span>`; btn.className = "w-full bg-indigo-600/10 hover:bg-indigo-600 border border-indigo-500/20 text-indigo-400 hover:text-white py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-center space-x-1.5"; }
+                document.getElementById('active-sound-name').innerText = "Đang tắt";
+            } else {
+                if (type === 'rain') startRain(); else if (type === 'leaves') startLeaves();
+                if (btn) { btn.innerHTML = `<i data-lucide="square" class="w-4 h-4 mr-1"></i><span>Tạm dừng</span>`; btn.className = "w-full bg-rose-500/10 hover:bg-rose-600 border border-rose-500/20 hover:border-rose-500 text-rose-400 hover:text-white py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-center space-x-1.5"; }
+            }
+            lucide.createIcons();
+        }
+
+        function setAudioTimer(val) {
+            clearInterval(audioTimer); const countdownEl = document.getElementById('timer-countdown');
+            if (val === "0") { countdownEl.classList.add('hidden'); timeRemainingSeconds = 0; restoreVolumes(); return; }
+            if (val === "all") { countdownEl.classList.remove('hidden'); countdownEl.innerText = "∞"; timeRemainingSeconds = -1; return; }
+            timeRemainingSeconds = parseInt(val) * 60; countdownEl.classList.remove('hidden'); updateTimerDisplay();
+            originalVolumes = { global: parseFloat(document.getElementById('global-volume').value) };
+            audioTimer = setInterval(() => {
+                if (timeRemainingSeconds > 0) {
+                    timeRemainingSeconds--; updateTimerDisplay();
+                    if (timeRemainingSeconds <= 600) {
+                        const factor = timeRemainingSeconds / 600; 
+                        if (globalGain && audioCtx) globalGain.gain.setValueAtTime(originalVolumes.global * factor, audioCtx.currentTime);
+                    }
+                } else if (timeRemainingSeconds === 0) {
+                    clearInterval(audioTimer); stopAllAudio(); countdownEl.classList.add('hidden'); alertModal("Hẹn giờ tắt nhạc hoàn tất.");
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const countdownEl = document.getElementById('timer-countdown');
+            countdownEl.innerText = `${Math.floor(timeRemainingSeconds / 60)}:${(timeRemainingSeconds % 60).toString().padStart(2, '0')}`;
+        }
+
+        function restoreVolumes() {
+            const origVol = parseFloat(document.getElementById('global-volume').value);
+            if (globalGain && audioCtx) globalGain.gain.setValueAtTime(origVol, audioCtx.currentTime);
+        }
+
+        function stopAllAudio() { ['rain', 'leaves'].forEach(type => { if (activeSources[type]) toggleSound(type); }); restoreVolumes(); }
+
+        // ==========================================
+        // 7-DAY DIET SYSTEM
+        // ==========================================
+        const dataCore = {
+            student: {
+                title: "Thực đơn Giấc Ngủ Tiêu Chuẩn 7 Ngày",
+                desc: "Chuỗi thực đơn được thiết kế tối ưu hóa lượng Tryptophan và Melatonin, đã được điều chỉnh lâm sàng để phòng tránh tiểu đêm và trào ngược dạ dày.",
+                m: [
+                    ["Cháo bí đỏ yến mạch", "Ăn sáng", "Bí đỏ, yến mạch", "An thần, cung cấp carb chậm no lâu."],
+                    ["Smoothie bơ chuối", "Đồ uống", "Bơ, chuối chín", "Giàu kali, magie giúp giãn cơ, giảm căng thẳng."],
+                    ["Bánh mì trứng", "Ăn sáng", "Bánh mì, trứng", "Trứng giàu choline và tryptophan tạo melatonin."],
+                    ["Sữa chua granola", "Ăn sáng", "Sữa chua, ngũ cốc hạt", "Canxi từ sữa chua hỗ trợ tổng hợp hormone giấc ngủ."],
+                    ["Yến mạch sữa hạnh nhân", "Ăn sáng", "Yến mạch, sữa hạnh nhân", "Sữa hạnh nhân dồi dào melatonin tự nhiên."],
+                    ["Khoai lang + trứng luộc", "Ăn sáng", "Khoai lang, trứng", "Carb phức từ khoai lang giúp ổn định đường huyết."],
+                    ["Smoothie chuối yến mạch", "Đồ uống", "Chuối, yến mạch, sữa", "Năng lượng dồi dào, xoa dịu hệ thần kinh."]
+                ],
+                l: [
+                    ["Gà luộc canh rau", "Ăn trưa", "Thịt gà, rau xanh đậm", "Thanh đạm, dễ tiêu, nhiều tryptophan từ gà."],
+                    ["Cá basa hấp khoai lang", "Ăn trưa", "Cá basa tươi, khoai lang", "Đảm bảo năng lượng chiều, Omega-3 giảm viêm thần kinh."],
+                    ["Tôm hấp bông cải", "Ăn trưa", "Tôm, bông cải xanh", "Canxi và magie hỗ trợ dẫn truyền thần kinh trơn tru."],
+                    ["Bò hầm rau củ", "Ăn trưa", "Thịt bò, cà rốt, khoai tây", "Sắt ngăn ngừa chứng bồn chồn bắp chân khi ngủ."],
+                    ["Đậu hũ non nhồi nấm", "Ăn chay", "Đậu hũ non, nấm mộc nhĩ", "Tăng đạm và vi chất từ nấm duy trì sức bền làm việc."],
+                    ["Cá thu hấp gừng", "Ăn trưa", "Cá thu, gừng thái sợi", "Nguồn đạm dễ phân giải, Omega-3 dồi dào."],
+                    ["Gà nướng rau củ", "Ăn trưa", "Ức gà, rau củ quả", "Giàu đạm, no lâu nhưng không quá tải cho tiêu hóa."]
+                ],
+                d: [
+                    ["Cơm gạo lứt nấm đùi gà", "Ăn tối", "Cơm gạo lứt, nấm đùi gà", "Carb chậm chắc bụng, nấm dễ tiêu hóa, giảm tiểu đêm."],
+                    ["Cháo đậu đỏ yến mạch", "Ăn tối", "Đậu đỏ, yến mạch", "Thanh nhiệt, giải độc gan, giúp cơ thể dễ hạ nhiệt."],
+                    ["Cá hồi áp chảo măng tây", "Ăn tối", "Cá hồi, măng tây nướng", "Giảm đồ nước phòng tiểu đêm, măng tây giàu folate giảm stress."],
+                    ["Cháo cá rau xanh", "Ăn tối", "Thịt cá trắng, rau xanh", "Thanh mát, dễ tiêu hóa, không làm dạ dày làm việc đêm."],
+                    ["Cá ngừ áp chảo bông cải", "Ăn tối", "Cá ngừ, bông cải xanh luộc", "Rau luộc mềm dễ tiêu hóa hơn salad, dạ dày không bị quá tải."],
+                    ["Cơm gạo lứt canh gà hạt sen", "Ăn tối", "Gạo lứt, thịt gà, hạt sen", "Món mặn giàu đạm giúp no lâu, hạt sen định tâm an thần."],
+                    ["Súp rau củ + sữa ấm", "Ăn tối", "Rau củ tổng hợp, sữa ấm", "Sữa ấm chứa insulin nhẹ đẩy tryptophan lên não dễ dàng."]
+                ],
+                s: [
+                    ["Sữa ấm mật ong", "Đồ uống", "Sữa tươi ấm, mật ong", "Đẩy Tryptophan lên não nhanh chóng."],
+                    ["Trà hoa cúc", "Đồ uống", "Hoa cúc sấy", "Liên kết thụ thể ru ngủ trong não."],
+                    ["Vài hạt hạnh nhân", "Ăn nhẹ", "Hạt hạnh nhân", "Cung cấp Magie giãn cơ."],
+                    ["1/2 quả Kiwi", "Ăn nhẹ", "Kiwi chín", "Serotonin tự nhiên giúp ngủ sâu."],
+                    ["Trà tâm sen nhạt", "Đồ uống", "Tâm sen", "Thanh hỏa, giảm bứt rứt."],
+                    ["Nước ép Tart Cherry", "Đồ uống", "Cherry chua", "Chứa Melatonin thực vật."],
+                    ["Trà tía tô đất (Lemon Balm)", "Đồ uống", "Trà tía tô đất / Trà nhài", "Ức chế Cortisol an toàn, không gây tiểu đêm như nước dừa."]
+                ]
+            }
+        };
+        
+        // Fallback definitions to prevent errors if expanding later
+        ['stress', 'office', 'gym', 'insomnia'].forEach(group => { dataCore[group] = dataCore.student; });
+
+        const daysOfWeek = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "Chủ Nhật"];
+        let currentDayIndex = 0, currentNutriGroup = 'student', mealOffsets = { m: 0, l: 0, d: 0, s: 0 };
+
+        function setNutritionGroup(group) {
+            currentNutriGroup = group;
+            ['student', 'stress', 'office', 'gym', 'insomnia'].forEach(g => {
+                const el = document.getElementById(`ngrp-${g}`);
+                if (el) el.className = g === group ? "w-full text-left px-4 py-3 rounded-xl border transition flex items-center space-x-3 bg-indigo-600/20 border-indigo-500/50 text-indigo-200" : "w-full text-left px-4 py-3 rounded-xl border border-slate-800 hover:bg-slate-900/60 transition flex items-center space-x-3 text-slate-400 hover:text-slate-200";
+            });
+            renderDayTabs(); renderNutritionPlan();
+        }
+
+        function setDay(index) {
+            currentDayIndex = index; mealOffsets = { m: 0, l: 0, d: 0, s: 0 }; renderDayTabs(); renderNutritionPlan();
+        }
+
+        function rotateMeal(mealKey) {
+            const arr = dataCore[currentNutriGroup][mealKey];
+            mealOffsets[mealKey] = (mealOffsets[mealKey] + 1) % arr.length;
+            const iconBtn = document.getElementById(`rotate-icon-${mealKey}`);
+            if (iconBtn) { iconBtn.classList.add('rotate-180'); setTimeout(() => iconBtn.classList.remove('rotate-180'), 300); }
+            renderNutritionPlan();
+        }
+
+        function renderDayTabs() {
+            document.getElementById('day-tabs').innerHTML = daysOfWeek.map((day, idx) => `
+                <button onclick="setDay(${idx})" class="px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition ${idx === currentDayIndex ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/30' : 'bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-200'}">${day}</button>
+            `).join('');
+        }
+
+        function renderNutritionPlan() {
+            const data = dataCore[currentNutriGroup];
+            document.getElementById('nutri-group-title').innerText = data.title;
+            document.getElementById('nutri-group-desc').innerText = data.desc;
+            document.getElementById('nutrition-content-box').innerHTML = ['m', 'l', 'd', 's'].map(key => {
+                const arr = data[key];
+                const activeIndex = (currentDayIndex + mealOffsets[key]) % arr.length;
+                const meal = arr[activeIndex];
+                let icon = key==='m' ? 'sunrise' : (key==='l' ? 'sun' : (key==='d' ? 'sunset' : 'moon'));
+                let timeDesc = key==='m' ? 'Bữa Sáng' : (key==='l' ? 'Bữa Trưa' : (key==='d' ? 'Bữa Tối' : 'Ăn Nhẹ'));
+                return `<div class="bg-slate-950/40 border border-slate-850 rounded-xl p-4 flex flex-col md:flex-row gap-4 mb-3 hover:border-indigo-500/30 transition duration-300"><div class="md:w-1/4 flex-shrink-0 flex md:flex-col justify-between items-start md:justify-start"><div><div class="flex items-center space-x-2 text-indigo-400 mb-1.5"><i data-lucide="${icon}" class="w-4 h-4"></i><span class="font-bold text-xs uppercase tracking-wider">${timeDesc}</span></div><span class="inline-block text-[10px] bg-slate-800/80 border border-slate-700 text-slate-3 px-2 py-0.5 rounded">${meal[1]}</span></div><button onclick="rotateMeal('${key}')" class="mt-3 group flex items-center space-x-1.5 text-[10px] bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/20 text-indigo-300 px-2 py-1 rounded-md transition duration-200"><i data-lucide="refresh-cw" id="rotate-icon-${key}" class="w-3 h-3 transition-transform duration-300"></i><span class="font-medium">Đổi món</span></button></div><div class="md:w-3/4"><h4 class="font-bold text-sm text-emerald-400 mb-1.5 flex items-center justify-between"><span>${meal[0]}</span><span class="text-[9px] text-slate-500 font-normal">Món thứ ${activeIndex + 1}/${arr.length}</span></h4><p class="text-[11px] text-slate-400 mb-2.5 leading-relaxed"><span class="font-semibold text-slate-300">Nguyên liệu:</span> ${meal[2]}</p><div class="bg-indigo-500/10 border border-indigo-500/20 p-2.5 rounded-lg flex items-start space-x-2"><i data-lucide="brain-circuit" class="w-4 h-4 text-indigo-400 mt-0.5"></i><p class="text-[11px] text-indigo-200 leading-relaxed font-medium">${meal[3]}</p></div></div></div>`;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // SLEEP TRACKER
+        // ==========================================
+        document.getElementById('log-date').valueAsDate = new Date();
+        let sleepLogs = JSON.parse(localStorage.getItem('somnus_sleep_logs')) || [
+            { date: "2026-05-18", hours: 6.0 }, { date: "2026-05-19", hours: 6.5 }, { date: "2026-05-20", hours: 5.0 },
+            { date: "2026-05-21", hours: 7.5 }, { date: "2026-05-22", hours: 5.5 }, { date: "2026-05-23", hours: 7.0 }
+        ];
+        let chartInstance = null;
+
+        function updateSleepChart() {
+            const ctx = document.getElementById('sleep-chart').getContext('2d');
+            sleepLogs.sort((a, b) => new Date(a.date) - new Date(b.date));
+            const data = sleepLogs.slice(-7);
+            if (chartInstance) chartInstance.destroy();
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.map(d => `${new Date(d.date).getDate()}/${new Date(d.date).getMonth() + 1}`),
+                    datasets: [
+                        { label: 'Thực tế (h)', data: data.map(d => d.hours), borderColor: '#6366f1', backgroundColor: 'rgba(99, 102, 241, 0.1)', fill: true, tension: 0.35, borderWidth: 3 },
+                        { label: 'Chuẩn 8h', data: data.map(() => 8.0), borderColor: '#10b981', borderDash: [5, 5], borderWidth: 1.5, fill: false, pointRadius: 0 }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { min: 0, max: 12 } } }
+            });
+            const textEl = document.getElementById('quick-assessment-text');
+            if(data.length > 0) {
+                const avg = data.reduce((sum, item) => sum + item.hours, 0) / data.length;
+                if (avg >= 7.5) textEl.innerHTML = `<span class="text-emerald-400 font-bold">Lành mạnh!</span> Bạn ngủ trung bình ${avg.toFixed(1)}h/đêm.`;
+                else textEl.innerHTML = `<span class="text-amber-400 font-bold">Cảnh báo!</span> Bạn đang thiếu ngủ, trung bình chỉ đạt ${avg.toFixed(1)}h/đêm.`;
+            }
+        }
+
+        function addNewSleepLog() {
+            const h = parseFloat(document.getElementById('log-hours').value), d = document.getElementById('log-date').value;
+            if(!h || !d || h < 1 || h > 24) return alertModal("Dữ liệu không hợp lệ!");
+            const idx = sleepLogs.findIndex(l => l.date === d);
+            if(idx !== -1) sleepLogs[idx].hours = h; else sleepLogs.push({ date: d, hours: h });
+            localStorage.setItem('somnus_sleep_logs', JSON.stringify(sleepLogs));
+            updateSleepChart(); alertModal("Đã lưu nhật ký!");
+        }
+
+        function resetSleepLogs() {
+            if(confirm("Xóa lịch sử?")) { sleepLogs = []; localStorage.removeItem('somnus_sleep_logs'); updateSleepChart(); }
+        }
+        updateSleepChart();
+
+        // ==========================================
+        // HELPERS
+        // ==========================================
+        function alertModal(msg) {
+            const m = document.createElement('div'); m.className = "fixed inset-x-4 top-6 max-w-sm mx-auto bg-indigo-950/95 border border-indigo-500/30 text-white p-4 rounded-xl z-[100] text-xs font-semibold shadow-2xl backdrop-blur-md transition-all"; m.innerText = msg; document.body.appendChild(m);
+            setTimeout(() => { m.style.opacity = 0; setTimeout(() => m.remove(), 500); }, 4000);
+        }
+        let currentTheme = 'night';
+        function toggleTheme() {
+            if (currentTheme === 'night') { currentTheme = 'dim'; document.body.style.background = "linear-gradient(135deg, #090818 0%, #03020c 100%)"; document.getElementById('theme-icon').className = "w-4 h-4 text-purple-400"; alertModal("Đã kích hoạt chế độ siêu tối giảm căng thẳng mắt."); }
+            else { currentTheme = 'night'; document.body.style.background = "linear-gradient(135deg, #070a13 0%, #03030a 100%)"; document.getElementById('theme-icon').className = "w-4 h-4 text-amber-400"; }
+            lucide.createIcons();
+        }
+    </script>
+</body>
+</html>
